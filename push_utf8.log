@@ -1,0 +1,15 @@
+﻿Validating OpenEnv environment in C:\Users\LENOVO\OneDrive - K L 
+University\Desktop\meta_hackathin_phase1...
+Γ£ô Found OpenEnv environment: email-classification
+Γ£ô Authenticated as: pravallika-bade03
+Preparing files for Hugging Face deployment (with web interface)...
+Γ£ô Updated Dockerfile: enabled web interface
+Γ£ô Updated README with HF Space frontmatter
+Creating/verifying space: pravallika-bade03/email-env
+Γ£ô Space pravallika-bade03/email-env is ready
+Uploading files to pravallika-bade03/email-env...
+Γ£ô Upload completed successfully
+Space URL: https://huggingface.co/spaces/pravallika-bade03/email-env
+
+Γ£ô Deployment complete!
+Visit your space at: https://huggingface.co/spaces/pravallika-bade03/email-env

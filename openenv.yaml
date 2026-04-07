@@ -1,0 +1,11 @@
+name: "email-classification"
+version: "1.0.0"
+description: "Minimal OpenEnv Email Classification System"
+spec_version: "1.0"
+tasks:
+  - id: "easy"
+    name: "Easy Email Task"
+  - id: "medium"
+    name: "Medium Email Task"
+  - id: "hard"
+    name: "Hard Email Task"
