@@ -2,10 +2,10 @@
 setlocal
 
 echo.
-echo ╔══════════════════════════════════════════════╗
-echo ║   Email Classifier AI — OpenEnv Launcher    ║
-echo ║   Meta Hackathon Phase 1                    ║
-echo ╚══════════════════════════════════════════════╝
+echo +----------------------------------------------+
+echo |   Email Classifier AI - OpenEnv Launcher    |
+echo |   Meta Hackathon Phase 1                    |
+echo +----------------------------------------------+
 echo.
 
 :: Check Python

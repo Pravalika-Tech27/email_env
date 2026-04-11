@@ -1,15 +1,15 @@
 ---
 title: Email Classification Environment
-emoji: 📧
+emoji: E
 colorFrom: blue
 colorTo: purple
 sdk: docker
 app_port: 8000
 ---
 
-# 📧 Email Classifier AI — OpenEnv
+# Email Classifier AI - OpenEnv
 
-> Meta Hackathon Phase 1 · Built with FastAPI + Python · Interactive AI Email Classification
+> Meta Hackathon Phase 1 - Built with FastAPI + Python - Interactive AI Email Classification
 
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue?style=flat-square)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-green?style=flat-square)
@@ -18,18 +18,18 @@ app_port: 8000
 
 ---
 
-## 🎯 Overview
+## Overview
 
-An interactive email classification **OpenEnv** environment that presents an AI agent (or a human!) with email samples and rewards correct label predictions.
+An interactive email classification OpenEnv environment that presents an AI agent (or a human!) with email samples and rewards correct label predictions.
 
-- **Observation**: `{"email": "some email text..."}`  
-- **Action**: `{"label": "spam" | "important" | "support"}`  
-- **Reward**: `1.0` (correct) · `0.5` (close) · `0.0` (wrong)  
-- **Task difficulties**: `easy`, `medium`, `hard`
+- Observation: {"email": "some email text..."}
+- Action: {"label": "spam" | "important" | "support"}
+- Reward: 0.999 (correct) / 0.5 (close) / 0.001 (wrong)
+- Task difficulties: easy, medium, hard
 
 ---
 
-## 🚀 Quick Start (Windows)
+## Quick Start (Windows)
 
 ```batch
 # Double-click run.bat (recommended)
@@ -51,10 +51,10 @@ python -m uvicorn server.app:app --port 8000 --reload
 
 ---
 
-## 🤖 Run Inference Agent
+## Run Inference Agent
 
 ```bash
-# Demo mode — no API key needed (rule-based classifier)
+# Demo mode - no API key needed (rule-based classifier)
 python inference.py --demo
 
 # With OpenAI (GPT)
@@ -70,23 +70,23 @@ python inference.py
 
 ---
 
-## 📡 API Reference
+## API Reference
 
 | Method | Endpoint        | Description |
 |--------|-----------------|-------------|
-| `GET`  | `/`             | Interactive web UI |
-| `POST` | `/reset`        | Reset environment for a new task |
-| `POST` | `/step`         | Submit a classification label |
-| `GET`  | `/state`        | Current environment state |
-| `GET`  | `/tasks`        | List all available tasks |
-| `GET`  | `/health`       | Server health check |
-| `GET`  | `/stats`        | Aggregated session statistics |
-| `POST` | `/stats/reset`  | Clear session statistics |
-| `GET`  | `/docs`         | Swagger UI / Interactive API docs |
+| GET  | /             | Interactive web UI |
+| POST | /reset        | Reset environment for a new task |
+| POST | /step         | Submit a classification label |
+| GET  | /state        | Current environment state |
+| GET  | /tasks        | List all available tasks |
+| GET  | /health       | Server health check |
+| GET  | /stats        | Aggregated session statistics |
+| POST | /stats/reset  | Clear session statistics |
+| GET  | /docs         | Swagger UI / Interactive API docs |
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 meta_hackathin_phase1/
@@ -108,7 +108,7 @@ meta_hackathin_phase1/
 
 ---
 
-## 🧪 Using the Python Client SDK
+## Using the Python Client SDK
 
 ```python
 from client import EmailEnvClient
@@ -129,14 +129,14 @@ print(result)
 #   "email": "WIN A FREE iPHONE...",
 #   "submitted_label": "spam",
 #   "correct_label": "spam",
-#   "reward": 1.0,
+#   "reward": 0.999,
 #   "done": True
 # }
 ```
 
 ---
 
-## 🐳 Docker
+## Docker
 
 ```bash
 docker build -t email-classifier-env .
@@ -145,34 +145,34 @@ docker run -p 8000:8000 email-classifier-env
 
 ---
 
-## ⚙️ Environment Variables
+## Environment Variables
 
 | Variable         | Default                   | Description |
 |------------------|---------------------------|-------------|
-| `OPENAI_API_KEY` | *(none)*                  | OpenAI API key for LLM inference |
-| `HF_TOKEN`       | *(none)*                  | HuggingFace access token |
-| `API_BASE_URL`   | `http://localhost:8000`   | Custom inference endpoint base URL |
-| `MODEL_NAME`     | `gpt-3.5-turbo`           | Model to use for classification |
+| OPENAI_API_KEY | (none)                  | OpenAI API key for LLM inference |
+| HF_TOKEN       | (none)                  | HuggingFace access token |
+| API_BASE_URL   | http://localhost:8000   | Custom inference endpoint base URL |
+| MODEL_NAME     | gpt-3.5-turbo           | Model to use for classification |
 
 ---
 
-## 📊 Scoring
+## Scoring
 
 | Outcome  | Reward | Example |
 |----------|--------|---------|
-| Correct  | `1.0`  | Email is spam → agent returns `spam` |
-| Close    | `0.5`  | Email is spam → agent returns `promotional` |
-| Incorrect | `0.0` | Email is spam → agent returns `important` |
+| Correct  | 0.999  | Email is spam -> agent returns spam |
+| Close    | 0.5    | Email is spam -> agent returns promotional |
+| Incorrect | 0.001 | Email is spam -> agent returns important |
 
 ---
 
-## 🛠 Tech Stack
+## Tech Stack
 
-- **Backend**: Python 3.10+, FastAPI, Uvicorn, Pydantic
-- **Frontend**: Vanilla HTML/CSS/JS (glassmorphism dark UI)
-- **AI Integration**: OpenAI SDK (OpenAI / HuggingFace / any compatible endpoint)
-- **Container**: Docker
+- Backend: Python 3.10+, FastAPI, Uvicorn, Pydantic
+- Frontend: Vanilla HTML/CSS/JS (glassmorphism dark UI)
+- AI Integration: OpenAI SDK (OpenAI / HuggingFace / any compatible endpoint)
+- Container: Docker
 
 ---
 
-*Built for Meta Hackathon Phase 1*
+Built for Meta Hackathon Phase 1

@@ -1,4 +1,4 @@
-﻿"""
+"""
 Environment core logic for the Email Classification OpenEnv system.
 
 The Environment class wraps state management and reward computation,
@@ -8,15 +8,27 @@ from typing import Any, Dict, Tuple
 from models import TaskDefinition
 from tasks import TASK_REGISTRY, get_task
 
-def safe_score(reward):
+# -------------------------------------------------------------
+# Exact epsilon fix as required by the hackathon grader
+# -------------------------------------------------------------
+_EPSILON = 1e-6
+
+def normalize_score(score: float) -> float:
+    """Ensure score is strictly within (0, 1) — never 0.0 or 1.0."""
     try:
-        reward = float(reward)
-    except:
-        reward = 0.001
-    if reward != reward:
-        reward = 0.001
-    reward = max(0.001, min(reward, 0.999))
-    return round(reward, 3)
+        score = float(score)
+    except (TypeError, ValueError):
+        score = _EPSILON
+    if score != score:          # NaN guard
+        score = _EPSILON
+    if score <= 0:
+        return _EPSILON
+    elif score >= 1:
+        return 1 - _EPSILON
+    return score
+
+# alias for compatibility
+safe_score = normalize_score
 
 
 # Valid classification labels
@@ -72,7 +84,7 @@ class EmailClassificationEnvironment:
         if self._done:
             return (
                 {"email": self._task.email, "task_id": self._task_id},
-                safe_score(0.001),
+                normalize_score(0.001),
                 True,
                 {"correct_label": self._task.label},
             )
@@ -87,7 +99,7 @@ class EmailClassificationEnvironment:
             "correct_label": self._task.label
         }
 
-        reward = safe_score(reward)
+        reward = normalize_score(reward)
 
         return (
             {"email": self._task.email, "task_id": self._task_id},
@@ -121,4 +133,5 @@ class EmailClassificationEnvironment:
         else:
             score = 0.001
             
-        return safe_score(score)
+        return normalize_score(score)
+

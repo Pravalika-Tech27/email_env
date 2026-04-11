@@ -288,9 +288,9 @@
             <div class="card-header"><i data-lucide="cpu"></i> Agent Workspace</div>
             
             <div class="diff-wrap">
-                <button class="diff-btn active-easy" id="btn-easy" onclick="loadTask('easy')">🟢 Easy</button>
-                <button class="diff-btn" id="btn-medium" onclick="loadTask('medium')">🟡 Medium</button>
-                <button class="diff-btn" id="btn-hard" onclick="loadTask('hard')">🔴 Hard</button>
+                <button class="diff-btn active-easy" id="btn-easy" onclick="loadTask('easy')">  Easy</button>
+                <button class="diff-btn" id="btn-medium" onclick="loadTask('medium')">  Medium</button>
+                <button class="diff-btn" id="btn-hard" onclick="loadTask('hard')">  Hard</button>
             </div>
 
             <div class="custom-row">
@@ -368,10 +368,10 @@
         lucide.createIcons();
     }
 
-    // ── State ──────────────────────────────────────────────
+    //    State                                               
     let currentTask = 'easy';
     let typeWriterInterval = null;
-    const CIRCUMFERENCE = 2 * Math.PI * 62; // ≈ 389.5
+    const CIRCUMFERENCE = 2 * Math.PI * 62; //   389.5
 
     // Initialize Lucide Icons
     lucide.createIcons();
@@ -391,7 +391,7 @@
             if (data.status === 'ok') {
                 document.getElementById('status-dot').style.background = 'var(--green)';
                 document.getElementById('status-dot').style.boxShadow = '0 0 8px var(--green)';
-                document.getElementById('status-text').textContent = `Online · ${formatUptime(data.uptime_seconds)}`;
+                document.getElementById('status-text').textContent = `Online   ${formatUptime(data.uptime_seconds)}`;
             }
         } catch {
             document.getElementById('status-dot').style.background = 'var(--red)';
@@ -438,7 +438,7 @@
             const data = await r.json();
             startTypewriter(document.getElementById('email-text'), data.observation.email);
         } catch {
-            document.getElementById('email-text').textContent = '⚠️ Environment disconnected. Restart server.';
+            document.getElementById('email-text').textContent = '   Environment disconnected. Restart server.';
         } finally {
             document.getElementById('email-card').classList.remove('loading');
         }
@@ -462,7 +462,7 @@
             const data = await r.json();
             startTypewriter(document.getElementById('email-text'), data.observation.email);
         } catch {
-            document.getElementById('email-text').textContent = '⚠️ Environment disconnected.';
+            document.getElementById('email-text').textContent = '   Environment disconnected.';
         } finally {
             document.getElementById('email-card').classList.remove('loading');
         }
@@ -491,17 +491,17 @@
             fb.classList.add('success');
             iconWrap.innerHTML = '<i data-lucide="check" style="width:24px;"></i>';
             msg.textContent = `${capitalize(submitted)} - Confirmed`;
-            detail.textContent = `Reward: +0.999 — Perfect verification.`;
+            detail.textContent = `Reward: +0.999 - Perfect verification.`;
         } else if (reward > 0.001) {
             fb.classList.add('partial');
             iconWrap.innerHTML = '<i data-lucide="alert-circle" style="width:24px;"></i>';
             msg.textContent = `Partial Match - Proximity Reward`;
-            detail.textContent = `Reward: +${reward} — Target node was "${capitalize(correct)}".`;
+            detail.textContent = `Reward: +${reward} - Target node was "${capitalize(correct)}".`;
         } else {
             fb.classList.add('error');
             iconWrap.innerHTML = '<i data-lucide="x" style="width:24px;"></i>';
             msg.textContent = `Mismatch Error`;
-            detail.textContent = `Reward: +0.001 — Target node was "${capitalize(correct)}".`;
+            detail.textContent = `Reward: +0.001 - Target node was "${capitalize(correct)}".`;
         }
         lucide.createIcons();
     }

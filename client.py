@@ -1,4 +1,4 @@
-﻿"""
+"""
 client.py — Python client SDK for the Email Classification Environment.
 
 Usage:
@@ -87,13 +87,13 @@ class EmailEnvClient:
         except requests.RequestException:
             return False
 
-    # -----------------------------------------
-    # Convenience methods
-    # -----------------------------------------
+    # -------------------------------------------------------------
+# Convenience methods
+# -------------------------------------------------------------
 
     def run_episode(self, task_id: str, label: str) -> Dict[str, Any]:
         """
-        Run a full single episode: reset → step → return result.
+        Run a full single episode: reset -> step -> return result.
 
         Returns:
             dict with email, submitted_label, correct_label, reward
@@ -109,9 +109,10 @@ class EmailEnvClient:
             "email": email,
             "submitted_label": label,
             "correct_label": info.get("correct_label", "unknown"),
-            "reward": result.get("reward", 0.0),
+            "reward": result.get("reward", 0.001),
             "done": result.get("done", True),
         }
+
 
     def __repr__(self) -> str:
         return f"EmailEnvClient(base_url='{self.base_url}')"
