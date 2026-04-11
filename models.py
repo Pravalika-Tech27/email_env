@@ -1,4 +1,4 @@
-"""
+﻿"""
 Pydantic models for the Email Classification OpenEnv environment.
 """
 from pydantic import BaseModel, Field

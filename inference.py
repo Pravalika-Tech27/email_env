@@ -1,4 +1,4 @@
-"""
+﻿"""
 inference.py — AI Agent runner for the Email Classification OpenEnv environment.
 
 The grader parses output in the format:
@@ -13,9 +13,9 @@ import os
 import sys
 import requests
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # Configuration
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
 API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000")
 MODEL_NAME   = os.getenv("MODEL_NAME", "gpt-3.5-turbo")
@@ -24,10 +24,10 @@ HF_TOKEN     = os.getenv("HF_TOKEN") or os.getenv("OPENAI_API_KEY")
 VALID_LABELS = ["spam", "important", "support"]
 TASKS        = ["easy", "medium", "hard"]
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # Exact epsilon fix as required by the hackathon grader
 # Score must be strictly within (0, 1) — never 0.0 or 1.0
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
 _EPSILON = 1e-6
 
@@ -52,9 +52,9 @@ def normalize_score(score):
     return score
 
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # Rule-based fallback classifier (no API key needed)
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
 SPAM_KEYWORDS      = ["win", "free", "prize", "click", "offer", "!!!", "limited", "claim", "iphone"]
 SUPPORT_KEYWORDS   = ["refund", "order", "arrived", "complaint", "issue", "help", "problem", "support"]
@@ -72,9 +72,9 @@ def rule_based_classify(email: str) -> str:
     return best if scores[best] > 0 else "spam"
 
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # LLM classifier (OpenAI SDK compatible)
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
 def llm_classify(email: str, client) -> str:
     prompt = (
@@ -103,9 +103,9 @@ def llm_classify(email: str, client) -> str:
         return rule_based_classify(email)
 
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # Main runner — outputs in grader-compatible format
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
 def run_inference():
     env_url = API_BASE_URL

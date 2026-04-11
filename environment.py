@@ -1,4 +1,4 @@
-"""
+﻿"""
 Environment core logic for the Email Classification OpenEnv system.
 
 The Environment class wraps state management and reward computation,
@@ -40,9 +40,9 @@ class EmailClassificationEnvironment:
         self._step_count: int = 0
         self._done: bool = False
 
-    # ─────────────────────────────────────────
+    # -----------------------------------------
     # Public API
-    # ─────────────────────────────────────────
+    # -----------------------------------------
 
     def reset(self, task_id: str = "easy") -> Dict[str, Any]:
         """
@@ -105,9 +105,9 @@ class EmailClassificationEnvironment:
             "done": self._done,
         }
 
-    # ─────────────────────────────────────────
+    # -----------------------------------------
     # Private helpers
-    # ─────────────────────────────────────────
+    # -----------------------------------------
 
     def _compute_reward(self, label: str) -> float:
         """Compute and return the reward for the submitted label."""

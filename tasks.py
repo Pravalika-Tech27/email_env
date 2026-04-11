@@ -1,4 +1,4 @@
-"""
+﻿"""
 Task definitions for the Email Classification OpenEnv environment.
 Provides a rich set of labeled email samples across difficulty levels.
 """
@@ -6,13 +6,13 @@ from typing import Dict, List
 from models import TaskDefinition
 
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # TASK REGISTRY
 # Each key corresponds to a task_id used in /reset
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
 TASK_REGISTRY: Dict[str, TaskDefinition] = {
-    # ── Easy Task: obvious spam ──────────────────────────────
+    # -- Easy Task: obvious spam ------------------------------
     "easy": TaskDefinition(
         email="WIN A FREE iPHONE 15 PRO!!! Click here NOW to claim your prize! Limited time offer!!!",
         label="spam",
@@ -20,7 +20,7 @@ TASK_REGISTRY: Dict[str, TaskDefinition] = {
         description="Obvious promotional spam with excessive punctuation and urgency",
     ),
 
-    # ── Medium Task: important professional email ─────────────
+    # -- Medium Task: important professional email -------------
     "medium": TaskDefinition(
         email="Hi, your Q3 board meeting has been rescheduled to Tuesday at 3 PM. Please confirm your attendance.",
         label="important",
@@ -28,7 +28,7 @@ TASK_REGISTRY: Dict[str, TaskDefinition] = {
         description="Professional internal scheduling message",
     ),
 
-    # ── Hard Task: customer support request ──────────────────
+    # -- Hard Task: customer support request ------------------
     "hard": TaskDefinition(
         email="Hello, I placed an order three weeks ago and it still hasn't arrived. I'd like a full refund please.",
         label="support",

@@ -1,4 +1,4 @@
-"""
+﻿"""
 client.py — Python client SDK for the Email Classification Environment.
 
 Usage:
@@ -27,9 +27,9 @@ class EmailEnvClient:
         self._session = requests.Session()
         self._session.headers.update({"Content-Type": "application/json"})
 
-    # ─────────────────────────────────────────
+    # -----------------------------------------
     # Core API
-    # ─────────────────────────────────────────
+    # -----------------------------------------
 
     def reset(self, task_id: str = "easy") -> Dict[str, Any]:
         """
@@ -87,9 +87,9 @@ class EmailEnvClient:
         except requests.RequestException:
             return False
 
-    # ─────────────────────────────────────────
+    # -----------------------------------------
     # Convenience methods
-    # ─────────────────────────────────────────
+    # -----------------------------------------
 
     def run_episode(self, task_id: str, label: str) -> Dict[str, Any]:
         """

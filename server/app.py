@@ -22,9 +22,9 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 from typing import Any, Dict, List, Optional
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # Task definitions (inline, so server runs standalone)
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
 TASKS = {
     "easy": {
@@ -49,9 +49,9 @@ TASKS = {
 
 VALID_LABELS = ["spam", "important", "support"]
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # Global mutable state (single-instance environment)
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
 state_task_id: str = "easy"
 state_step: int = 0
@@ -69,9 +69,9 @@ session_stats: Dict[str, Any] = {
     "server_start_time": time.time(),
 }
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # Pydantic request/response models
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
 class ResetConfig(BaseModel):
     task_id: str = Field("easy", description="Task ID: 'easy', 'medium', or 'hard'")
@@ -82,9 +82,9 @@ class Action(BaseModel):
 class CustomEmailRequest(BaseModel):
     email: str = Field(..., description="Custom email string to evaluate")
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # FastAPI app
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
 app = FastAPI(
     title="Email Classification Environment",
@@ -94,11 +94,11 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # Helpers
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
-# ── Exact epsilon fix as required by the hackathon grader ──────────────────
+# -- Exact epsilon fix as required by the hackathon grader ------------------
 _EPSILON = 1e-6
 
 def normalize_score(score: float) -> float:
@@ -129,12 +129,20 @@ def compute_reward(submitted: str, task_id: str) -> float:
         raw = 0.001           # wrong — strictly > 0
     return normalize_score(raw)
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # Routes
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def root():
+    index_path = os.path.join(os.path.dirname(__file__), "index.html")
+    with open(index_path, "r", encoding="utf-8") as f:
+        return HTMLResponse(content=f.read())
+
+
+# HF Spaces Docker SDK proxies the UI at /web
+@app.get("/web", response_class=HTMLResponse, include_in_schema=False)
+def web():
     index_path = os.path.join(os.path.dirname(__file__), "index.html")
     with open(index_path, "r", encoding="utf-8") as f:
         return HTMLResponse(content=f.read())
@@ -315,9 +323,9 @@ def reset_stats():
     return {"status": "ok", "message": "Statistics cleared."}
 
 
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 # Entry point
-# ─────────────────────────────────────────────────────────────
+# -------------------------------------------------------------
 
 def main():
     uvicorn.run("server.app:app", host="0.0.0.0", port=8000, reload=False)
