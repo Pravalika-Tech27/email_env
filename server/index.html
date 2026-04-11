@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Email Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            /* Vibrant Light Layout */
+            --bg: #f8fafc;
+            --surface: rgba(255, 255, 255, 0.85);
+            --surface2: rgba(241, 245, 249, 0.8);
+            --border: rgba(148, 163, 184, 0.4);
+            --border-hover: rgba(59, 130, 246, 0.5); /* Blue hover glow */
+            --text: #0f172a;
+            --text-secondary: #334155;
+            --muted: #475569;
+            --muted2: #64748b;
+            
+            /* Primary Requested Colors */
+            --blue: #3b82f6;
+            --red: #ef4444;
+            --yellow: #f59e0b;
+            --green: #10b981;
+            
+            --accent: var(--blue);
+            --accent2: #6366f1;
+            --glow-color: rgba(59, 130, 246, 0.2);
+
+            --radius-lg: 20px;
+            --radius: 14px;
+            --radius-sm: 8px;
+        }
+
+        body.dark-mode {
+            --bg: #060b18;
+            --surface: rgba(15, 23, 42, 0.7);
+            --surface2: rgba(30, 41, 59, 0.5);
+            --border: rgba(148, 163, 184, 0.15);
+            --text: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --muted: #64748b;
+            --muted2: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+
+        /* Ambient Background (Using Unsplash placeholder for circuit/email background) */
+        body::before {
+            content: ''; position: fixed; inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.15;
+            pointer-events: none; z-index: -2;
+        }
+
+        /* Ambient Glow Background */
+        body::after {
+            content: ''; position: fixed; inset: 0;
+            background: radial-gradient(circle at 15% 30%, rgba(239, 68, 68, 0.1) 0%, transparent 60%),
+                        radial-gradient(circle at 85% 70%, rgba(59, 130, 246, 0.1) 0%, transparent 60%),
+                        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.05) 0%, transparent 60%);
+            pointer-events: none; z-index: -1;
+            transition: opacity 0.5s ease;
+        }
+
+        body.dark-mode::before { opacity: 0.05; filter: invert(1) hue-rotate(180deg); }
+
+        .page { max-width: 100%; margin: 0 auto; padding: 40px 5%; position:relative; }
+
+        /* Header */
+        header {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px;
+        }
+        
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        
+        .ai-icon-wrap {
+            width: 48px; height: 48px; border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 20px var(--glow-color); color: #fff;
+        }
+        .header-text h1 { font-size: 28px; font-weight: 800; background: linear-gradient(to right, var(--text), var(--text-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header-text span { font-size: 15px; color: var(--muted); font-weight: 500; letter-spacing: 0.5px;text-transform: uppercase;}
+
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        
+        .status-badge {
+            display: flex; align-items: center; gap: 8px; padding: 8px 16px;
+            background: var(--surface2); border: 1px solid var(--border); border-radius: 50px;
+            font-size: 14px; font-weight: 500; color: var(--muted2);
+        }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+        
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .theme-toggle {
+            background: var(--surface2); border: 1px solid var(--border);
+            color: var(--text); padding: 10px; border-radius: 50%; cursor: pointer; transition: 0.3s;
+            display:flex; align-items:center; justify-content:center;
+        }
+        .theme-toggle:hover { border-color: var(--border-hover); box-shadow: 0 0 15px var(--glow-color); transform: scale(1.05); }
+
+        /* Grid */
+        .grid { display: grid; grid-template-columns: minmax(400px, 1.8fr) 1fr 1fr; gap: 24px; align-items: start; }
+        @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+
+        /* Cards glassmorphism */
+        .card {
+            background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(16px);
+            border-radius: var(--radius-lg); padding: 28px; transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.05);
+        }
+        .card:hover { border-color: var(--border-hover); box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .card-header { font-size: 17px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 24px; display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+        .card-header i[data-lucide] { width: 20px; height: 20px; color: var(--accent); }
+
+        /* Diff selector */
+        .diff-wrap { display: flex; gap: 10px; margin-bottom: 24px; }
+        .diff-btn {
+            flex:1; padding: 12px; border-radius: var(--radius); border: 1px solid var(--border);
+            background: transparent; color: var(--muted); font-weight: 400; font-family: inherit; font-size: 16px;
+            cursor: pointer; transition: 0.2s; display:flex; justify-content:center; align-items:center; gap:8px;
+        }
+        .diff-btn:hover { border-color: var(--border-hover); color: var(--text); background: var(--surface2); }
+        .diff-btn.active-easy { background: rgba(56,189,248,0.1); border-color: var(--accent); color: var(--accent); }
+        .diff-btn.active-medium { background: rgba(251,191,36,0.1); border-color: var(--yellow); color: var(--yellow); }
+        .diff-btn.active-hard { background: rgba(248,113,113,0.1); border-color: var(--red); color: var(--red); }
+        
+        /* Custom Input */
+        .custom-row { display:flex; gap:12px; margin-bottom:24px; align-items: stretch; }
+        .custom-input {
+            flex:1; background: var(--surface2); border: 2px solid var(--border); border-radius: 28px;
+            padding: 16px 24px; color: var(--text); font-family: inherit; font-size: 16px; resize: none; min-height: 56px;
+            transition: 0.3s; display:block; box-shadow: inset 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .custom-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,0.2), inset 0 2px 6px rgba(0,0,0,0.1); }
+        .custom-input::placeholder { color: var(--muted); }
+        .custom-btn {
+            background: linear-gradient(135deg, var(--surface2), var(--surface)); border: 2px solid var(--border); color: var(--text);
+            padding: 0 28px; border-radius: 28px; cursor: pointer; font-weight: 500; font-size: 16px; transition:0.3s;
+            display:flex; align-items:center; gap:8px; white-space:nowrap;
+        }
+        .custom-btn:hover { border-color: var(--accent); background: rgba(56,189,248,0.15); color: var(--accent); transform:translateY(-1px); box-shadow: 0 6px 15px var(--glow-color);}
+
+        /* Email Screen */
+        .screen {
+            background: rgba(241,245,249, 0.6); border: 2px solid var(--blue); border-radius: var(--radius);
+            padding: 24px; min-height: 140px; margin-bottom: 24px; position:relative; overflow:hidden;
+            box-shadow: inset 0 2px 10px rgba(59,130,246,0.1);
+        }
+        body.dark-mode .screen { background: rgba(0,0,0,0.25); border-color: var(--border); }
+        .screen.loading::before {
+            content:''; position:absolute; inset:0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: translateX(-100%); animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer { 100% { transform: translateX(100%); } }
+
+        .screen-badge {
+            position:absolute; top:0; left:0; background: var(--blue);
+            color:#fff; font-size:12px; font-weight:800; padding:8px 16px; border-bottom-right-radius:var(--radius); text-transform:uppercase; letter-spacing:1px;
+            box-shadow: 2px 2px 10px rgba(59,130,246,0.3); display:flex; align-items:center; gap:4px; border-top-left-radius:calc(var(--radius) - 1px);
+        }
+
+        #email-text { font-size: 18px; line-height: 1.6; color: var(--text); margin-top: 12px; }
+        .cursor { display:inline-block; width:8px; height:18px; background:var(--accent); animation: blink 1s step-end infinite; vertical-align:middle; margin-left:4px;}
+        @keyframes blink { 50% { opacity:0; } }
+
+        /* Action Buttons */
+        .actions-wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+        .action-btn {
+            background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 18px 12px; cursor: pointer; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text); position:relative; overflow:hidden;
+        }
+        .btn-bg-glow { position:absolute; width:100px; height:100px; border-radius:50%; filter:blur(24px); opacity:0; transition:0.4s; top:50%; left:50%; transform:translate(-50%,-50%); z-index:0; }
+        .action-btn .content { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:8px;}
+        .action-btn i[data-lucide] { width: 28px; height: 28px; transition: transform 0.2s;}
+        .action-btn span { font-weight: 500; font-size: 15px; text-transform:uppercase; letter-spacing:1px;}
+        
+        .action-btn:hover { border-color: var(--border-hover); transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .action-btn:hover i[data-lucide] { transform: scale(1.1); }
+        .action-btn:active { transform: translateY(-1px); }
+
+        .btn-spam:hover { border-color: var(--red); color: var(--red); }
+        .btn-spam:hover .btn-bg-glow { background: var(--red); opacity:0.15; }
+        .btn-important:hover { border-color: var(--green); color: var(--green); }
+        .btn-important:hover .btn-bg-glow { background: var(--green); opacity:0.15; }
+        .btn-support:hover { border-color: var(--accent2); color: var(--accent2); }
+        .btn-support:hover .btn-bg-glow { background: var(--accent2); opacity:0.15; }
+        .action-btn:disabled { opacity: 0.4; pointer-events: none; filter: grayscale(1); }
+
+        /* Feedback UI */
+        .fb {
+            display:none; align-items:center; gap:16px; padding: 20px; border-radius: var(--radius); font-size:15px; font-weight:600;
+            animation: bounceIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes bounceIn { 0% { transform: scale(0.95); opacity:0; } 100% { transform: scale(1); opacity:1;} }
+        
+        .fb.success { display:flex; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); color: var(--green);}
+        .fb.partial { display:flex; background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3); color: var(--yellow);}
+        .fb.error   { display:flex; background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: var(--red);}
+        
+        .fb-icon { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+        .fb.success .fb-icon { background: var(--green); color:#fff; box-shadow:0 0 15px rgba(52,211,153,0.4); }
+        .fb.partial .fb-icon { background: var(--yellow); color:#fff; box-shadow:0 0 15px rgba(251,191,36,0.4); }
+        .fb.error .fb-icon { background: var(--red); color:#fff; box-shadow:0 0 15px rgba(248,113,113,0.4); }
+
+        .fb-content { flex: 1; display:flex; flex-direction:column; gap:4px; }
+        .fb-detail { font-size:13px; font-weight:500; opacity:0.8;}
+
+        /* Accuracy Chart */
+        .chart-box { display:flex; flex-direction:column; align-items:center; padding:10px 0; }
+        .ring-svg { transform: rotate(-90deg); filter: drop-shadow(0 0 8px rgba(16,185,129,0.3)); }
+        .ring-bg { fill: none; stroke: var(--border); stroke-width: 8; }
+        .ring-fg { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(0.1, 0.7, 0.1, 1); }
+        .ring-val { font-size: 48px; font-weight: 800; color: var(--green); margin-top:-88px; margin-bottom:52px;}
+
+        /* Sidebar Stats */
+        .stat-item {
+            display:flex; justify-content:space-between; align-items:center; padding:12px 14px;
+            background: transparent; border-bottom: 1px solid var(--border); font-size:16px;
+        }
+        .stat-item:last-child { border-bottom: none; }
+        .stat-label { color: var(--muted2); font-weight:500; display:flex; align-items:center; gap:8px;}
+        .stat-label i[data-lucide] { width: 16px; height: 16px; opacity:0.7;}
+        .stat-val { font-weight: 700; font-size:18px; transition: color 0.3s;}
+
+        .v-info { color: var(--accent); }
+        .v-good { color: var(--green); }
+        .v-warn { color: var(--yellow); }
+        .v-bad  { color: var(--red); }
+
+        .btn-reset {
+            width:100%; padding:12px; margin-top:20px; background:var(--surface2); border:1px solid var(--border);
+            border-radius:var(--radius-sm); color:var(--muted); font-weight:500; font-size: 15px; cursor:pointer; transition:0.3s;
+            display:flex; justify-content:center; align-items:center; gap:8px;
+        }
+        .btn-reset:hover { border-color:var(--red); color:var(--red); background:rgba(248,113,113,0.1); }
+
+        /* History */
+        .history { display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto; padding-right:4px;}
+        .history::-webkit-scrollbar { width:4px; }
+        .history::-webkit-scrollbar-thumb { background:var(--border-hover); border-radius:4px; }
+        .h-item {
+            display:flex; justify-content:space-between; align-items:center; padding:10px 14px;
+            background: var(--surface2); border-radius:var(--radius-sm); font-size:15px; animation: slideIn 0.3s;
+        }
+        @keyframes slideIn { from{opacity:0; transform:translateX(10px);} }
+        .h-task { color: var(--muted); text-transform:capitalize; }
+        .h-lbl { font-weight:600; color:var(--text);}
+        .h-score { font-family:monospace; display:flex; align-items:center; gap:4px; font-size:15px; font-weight:600;}
+
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <header>
+        <div class="header-left">
+            <div class="ai-icon-wrap"><i data-lucide="bot" style="width:28px; height:28px;"></i></div>
+            <div class="header-text">
+                <h1>AI Classifier</h1>
+                <span>OpenEnv Standard</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <div class="status-badge"><div class="status-dot" id="status-dot"></div><span id="status-text">Connecting...</span></div>
+            <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" title="Toggle Theme"><i data-lucide="moon"></i></button>
+        </div>
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <div class="card-header"><i data-lucide="cpu"></i> Agent Workspace</div>
+            
+            <div class="diff-wrap">
+                <button class="diff-btn active-easy" id="btn-easy" onclick="loadTask('easy')">🟢 Easy</button>
+                <button class="diff-btn" id="btn-medium" onclick="loadTask('medium')">🟡 Medium</button>
+                <button class="diff-btn" id="btn-hard" onclick="loadTask('hard')">🔴 Hard</button>
+            </div>
+
+            <div class="custom-row">
+                <textarea class="custom-input" id="custom-email-input" placeholder="Paste custom email text to test the AI..."></textarea>
+                <button class="custom-btn" onclick="submitCustomEmail()"><i data-lucide="check-circle-2" style="width:16px;"></i> Test</button>
+            </div>
+
+            <div class="screen" id="email-card">
+                <div class="screen-badge"><i data-lucide="mail" style="width:12px;"></i> Incoming</div>
+                <div id="email-text">Booting environment sequence...</div>
+            </div>
+
+            <div class="actions-wrap">
+                <button class="action-btn btn-spam" onclick="submitAction('spam')">
+                    <div class="btn-bg-glow"></div>
+                    <div class="content"><i data-lucide="shield-alert"></i><span>Spam</span></div>
+                </button>
+                <button class="action-btn btn-important" onclick="submitAction('important')">
+                    <div class="btn-bg-glow"></div>
+                    <div class="content"><i data-lucide="star"></i><span>Important</span></div>
+                </button>
+                <button class="action-btn btn-support" onclick="submitAction('support')">
+                    <div class="btn-bg-glow"></div>
+                    <div class="content"><i data-lucide="headphones"></i><span>Support</span></div>
+                </button>
+            </div>
+
+            <div id="feedback" class="fb">
+                <div class="fb-icon" id="fb-icon"></div>
+                <div class="fb-content">
+                    <div id="fb-msg"></div>
+                    <div class="fb-detail" id="fb-detail"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:24px;">
+            <div class="card-header"><i data-lucide="target"></i> Global Accuracy</div>
+            <div class="chart-box">
+                <svg width="140" height="140" class="ring-svg" viewBox="0 0 140 140">
+                    <circle class="ring-bg" cx="70" cy="70" r="62"/>
+                    <circle class="ring-fg" id="ring-fg" cx="70" cy="70" r="62" stroke="url(#ringGrad)" stroke-dasharray="389.5" stroke-dashoffset="389.5"/>
+                    <defs><linearGradient id="ringGrad"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#818cf8"/></linearGradient></defs>
+                </svg>
+                <div class="ring-val" id="ring-val">0%</div>
+            </div>
+            
+            <div>
+                <div class="stat-item"><span class="stat-label"><i data-lucide="hash"></i> Episodes</span><span class="stat-val v-info" id="stat-total">0</span></div>
+                <div class="stat-item"><span class="stat-label"><i data-lucide="check"></i> Correct</span><span class="stat-val v-good" id="stat-correct">0</span></div>
+                <div class="stat-item"><span class="stat-label"><i data-lucide="minus"></i> Partial</span><span class="stat-val v-warn" id="stat-partial">0</span></div>
+                <div class="stat-item"><span class="stat-label"><i data-lucide="x"></i> Misses</span><span class="stat-val v-bad" id="stat-incorrect">0</span></div>
+                <div class="stat-item"><span class="stat-label"><i data-lucide="bar-chart-2"></i> Avg Reward</span><span class="stat-val v-info" id="stat-avg">0.000</span></div>
+            </div>
+            <button class="btn-reset" onclick="resetStats()"><i data-lucide="rotate-ccw" style="width:16px;"></i> Clear Data</button>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><i data-lucide="history"></i> Logs</div>
+            <div class="history" id="history-list">
+                <div style="text-align:center; color:var(--muted); font-size:13px; margin:20px 0;">No telemetry yet.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Theme toggle
+    let isDark = false;
+    function toggleTheme() {
+        isDark = !isDark;
+        document.body.className = isDark ? 'dark-mode' : '';
+        const btn = document.getElementById('theme-btn');
+        btn.innerHTML = `<i data-lucide="${isDark ? 'moon' : 'sun'}"></i>`;
+        lucide.createIcons();
+    }
+
+    // ── State ──────────────────────────────────────────────
+    let currentTask = 'easy';
+    let typeWriterInterval = null;
+    const CIRCUMFERENCE = 2 * Math.PI * 62; // ≈ 389.5
+
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Init
+    window.onload = async () => {
+        await checkHealth();
+        await loadTask('easy');
+        await fetchStats();
+        setInterval(checkHealth, 30000);
+    };
+
+    async function checkHealth() {
+        try {
+            const r = await fetch('/health');
+            const data = await r.json();
+            if (data.status === 'ok') {
+                document.getElementById('status-dot').style.background = 'var(--green)';
+                document.getElementById('status-dot').style.boxShadow = '0 0 8px var(--green)';
+                document.getElementById('status-text').textContent = `Online · ${formatUptime(data.uptime_seconds)}`;
+            }
+        } catch {
+            document.getElementById('status-dot').style.background = 'var(--red)';
+            document.getElementById('status-dot').style.boxShadow = '0 0 8px var(--red)';
+            document.getElementById('status-text').textContent = 'Server Offline';
+        }
+    }
+
+    function formatUptime(s) {
+        if (s < 60) return `${s}s uptime`;
+        if (s < 3600) return `${Math.floor(s/60)}m uptime`;
+        return `${Math.floor(s/3600)}h uptime`;
+    }
+
+    function startTypewriter(element, text) {
+        if(typeWriterInterval) clearInterval(typeWriterInterval);
+        element.innerHTML = '<span class="tw-text"></span><span class="cursor"></span>';
+        const span = element.querySelector('.tw-text');
+        let i = 0;
+        typeWriterInterval = setInterval(() => {
+            if(i < text.length) {
+                span.textContent += text.charAt(i); i++;
+            } else {
+                clearInterval(typeWriterInterval);
+                element.querySelector('.cursor').style.display = 'none';
+            }
+        }, 12);
+    }
+
+    async function loadTask(taskId) {
+        currentTask = taskId;
+        ['easy','medium','hard'].forEach(t => {
+            const b = document.getElementById(`btn-${t}`);
+            b.className = 'diff-btn';
+            if (t === taskId) b.classList.add(`active-${t}`);
+        });
+
+        document.getElementById('email-card').classList.add('loading');
+        document.getElementById('email-text').innerHTML = '';
+        hideFeedback(); enableActions();
+
+        try {
+            const r = await fetch('/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task_id: taskId }) });
+            const data = await r.json();
+            startTypewriter(document.getElementById('email-text'), data.observation.email);
+        } catch {
+            document.getElementById('email-text').textContent = '⚠️ Environment disconnected. Restart server.';
+        } finally {
+            document.getElementById('email-card').classList.remove('loading');
+        }
+    }
+
+    async function submitCustomEmail() {
+        const customText = document.getElementById('custom-email-input').value.trim();
+        if (!customText) return;
+        
+        currentTask = 'custom';
+        ['easy','medium','hard'].forEach(t => { 
+            const b = document.getElementById(`btn-${t}`); if(b) b.classList.remove(`active-${t}`); 
+        });
+
+        document.getElementById('email-card').classList.add('loading');
+        document.getElementById('email-text').innerHTML = '';
+        hideFeedback(); enableActions();
+
+        try {
+            const r = await fetch('/custom_reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: customText }) });
+            const data = await r.json();
+            startTypewriter(document.getElementById('email-text'), data.observation.email);
+        } catch {
+            document.getElementById('email-text').textContent = '⚠️ Environment disconnected.';
+        } finally {
+            document.getElementById('email-card').classList.remove('loading');
+        }
+    }
+
+    async function submitAction(label) {
+        disableActions(); hideFeedback();
+        try {
+            const r = await fetch('/step', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ label }) });
+            const data = await r.json();
+            showFeedback(data.reward, label, (data.info || {}).correct_label);
+            await fetchStats();
+        } catch {
+            showError(); enableActions();
+        }
+    }
+
+    function showFeedback(reward, submitted, correct) {
+        const fb = document.getElementById('feedback');
+        const iconWrap = document.getElementById('fb-icon');
+        const msg = document.getElementById('fb-msg');
+        const detail = document.getElementById('fb-detail');
+
+        fb.className = 'fb'; 
+        if (reward === 0.999) {
+            fb.classList.add('success');
+            iconWrap.innerHTML = '<i data-lucide="check" style="width:24px;"></i>';
+            msg.textContent = `${capitalize(submitted)} - Confirmed`;
+            detail.textContent = `Reward: +0.999 — Perfect verification.`;
+        } else if (reward > 0.001) {
+            fb.classList.add('partial');
+            iconWrap.innerHTML = '<i data-lucide="alert-circle" style="width:24px;"></i>';
+            msg.textContent = `Partial Match - Proximity Reward`;
+            detail.textContent = `Reward: +${reward} — Target node was "${capitalize(correct)}".`;
+        } else {
+            fb.classList.add('error');
+            iconWrap.innerHTML = '<i data-lucide="x" style="width:24px;"></i>';
+            msg.textContent = `Mismatch Error`;
+            detail.textContent = `Reward: +0.001 — Target node was "${capitalize(correct)}".`;
+        }
+        lucide.createIcons();
+    }
+
+    function hideFeedback() { document.getElementById('feedback').style.display = 'none'; }
+    function showError() {
+        const fb = document.getElementById('feedback'); fb.className = 'fb error';
+        document.getElementById('fb-icon').innerHTML = '<i data-lucide="wifi-off"></i>';
+        document.getElementById('fb-msg').textContent = 'API Connection Severed';
+        document.getElementById('fb-detail').textContent = 'Verify backend server is accessible.';
+        fb.style.display = 'flex'; lucide.createIcons();
+    }
+
+    function disableActions() { document.querySelectorAll('.action-btn').forEach(b => b.disabled = true); }
+    function enableActions() { document.querySelectorAll('.action-btn').forEach(b => b.disabled = false); }
+
+    async function fetchStats() {
+        try {
+            const r = await fetch('/stats');
+            const data = await r.json();
+            updateStatsUI(data);
+        } catch { }
+    }
+
+    function updateStatsUI(data) {
+        document.getElementById('stat-total').textContent = data.total_episodes;
+        document.getElementById('stat-correct').textContent = data.correct;
+        document.getElementById('stat-partial').textContent = data.partial;
+        document.getElementById('stat-incorrect').textContent = data.incorrect;
+        document.getElementById('stat-avg').textContent = (data.avg_reward || 0).toFixed(3);
+
+        const pct = data.accuracy_percent || 0;
+        document.getElementById('ring-val').textContent = pct.toFixed(0) + '%';
+        const offset = CIRCUMFERENCE - (pct / 100) * CIRCUMFERENCE;
+        document.getElementById('ring-fg').style.strokeDashoffset = offset;
+
+        if (data.recent_history) renderHistory([...data.recent_history].reverse());
+    }
+
+    async function resetStats() {
+        try {
+            await fetch('/stats/reset', { method: 'POST' });
+            renderHistory([]);
+            updateStatsUI({ total_episodes:0, correct:0, partial:0, incorrect:0, avg_reward:0, accuracy_percent:0, recent_history:[] });
+        } catch { }
+    }
+
+    function renderHistory(items) {
+        const c = document.getElementById('history-list');
+        if (!items || items.length === 0) {
+            c.innerHTML = '<div style="text-align:center; color:var(--muted); font-size:13px; margin:20px 0;">No telemetry yet.</div>'; return;
+        }
+        c.innerHTML = items.map(t => {
+            const cls = t.reward === 0.999 ? 'v-good' : t.reward > 0.001 ? 'v-warn' : 'v-bad';
+            const icon = t.reward === 0.999 ? 'check' : t.reward > 0.001 ? 'alert-circle' : 'x';
+            return `<div class="h-item">
+                        <div><span class="h-task">[${t.task_id}]</span> <span class="h-lbl">${capitalize(t.submitted)}</span></div>
+                        <div class="h-score ${cls}"><i data-lucide="${icon}" style="width:14px; height:14px;"></i> ${t.reward.toFixed(3)}</div>
+                    </div>`;
+        }).join('');
+        lucide.createIcons();
+    }
+
+    function capitalize(str) { return str ? str.charAt(0).toUpperCase() + str.slice(1) : ''; }
+</script>
+</body>
+</html>
